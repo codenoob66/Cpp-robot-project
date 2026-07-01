@@ -11,6 +11,7 @@ const char* password1 = "";
 
 extern void robot_stop();
 extern void robot_setup();
+#include "audio_control.h"
 
 
 
@@ -66,6 +67,7 @@ void setup() {
   Serial.setDebugOutput(true);
   Serial.println();
   robot_setup();
+  audio_setup();
   pinMode(gpLed, OUTPUT); //Light
   digitalWrite(gpLed, LOW);
 

@@ -8,6 +8,7 @@
 #include "camera_index.h"
 #include "Arduino.h"
 #include "driver/ledc.h"
+#include "audio_control.h"
 
 
 
@@ -555,6 +556,14 @@ page += "<p align=center>";
 page += "<button style=background-color:yellow;width:140px;height:40px onmousedown=getsend('ledon')><b>Light ON</b></button>";
 page += "<button style=background-color:yellow;width:140px;height:40px onmousedown=getsend('ledoff')><b>Light OFF</b></button>";
 page += "</p>";
+
+page += "<p align=center>";
+page += "<button style=background-color:Orange;width:75px;height:50px;font-size:12px;onmousedown=getsend('honk') ontouchstart=getsend('honk')><b>HORN 📣</b></button>&nbsp;";
+page += "<button style=background-color:Orange;width:75px;height:50px;font-size:12px;onmousedown=getsend('siren') ontouchstart=getsend('siren')><b>SIREN 🚨</b></button>&nbsp;";
+page += "<button style=background-color:Orange;width:75px;height:50px;font-size:12px;onmousedown=getsend('melody') ontouchstart=getsend('melody')><b>MUSIC 🎵</b></button>&nbsp;";
+page += "<button style=background-color:DarkRed;color:white;width:75px;height:50px;font-size:12px;onmousedown=getsend('stop_audio') ontouchstart=getsend('stop_audio')><b>STOP 🔇</b></button>";
+page += "</p>";
+
 page +="</div>";
 
    return httpd_resp_send(req, &page[0], strlen(&page[0]));
@@ -620,6 +629,30 @@ static esp_err_t ledoff_handler(httpd_req_t *req){
     return httpd_resp_send(req, "OK", 2);
 }
 
+static esp_err_t honk_handler(httpd_req_t *req){
+    play_audio(AUDIO_HONK);
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, "OK", 2);
+}
+
+static esp_err_t siren_handler(httpd_req_t *req){
+    play_audio(AUDIO_SIREN);
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, "OK", 2);
+}
+
+static esp_err_t melody_handler(httpd_req_t *req){
+    play_audio(AUDIO_MELODY);
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, "OK", 2);
+}
+
+static esp_err_t stop_audio_handler(httpd_req_t *req){
+    stop_audio();
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, "OK", 2);
+}
+
 void startCameraServer(){
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
 
@@ -672,6 +705,34 @@ void startCameraServer(){
         .user_ctx  = NULL
     };
 
+    httpd_uri_t honk_uri = {
+        .uri       = "/honk",
+        .method    = HTTP_GET,
+        .handler   = honk_handler,
+        .user_ctx  = NULL
+    };
+
+    httpd_uri_t siren_uri = {
+        .uri       = "/siren",
+        .method    = HTTP_GET,
+        .handler   = siren_handler,
+        .user_ctx  = NULL
+    };
+
+    httpd_uri_t melody_uri = {
+        .uri       = "/melody",
+        .method    = HTTP_GET,
+        .handler   = melody_handler,
+        .user_ctx  = NULL
+    };
+
+    httpd_uri_t stop_audio_uri = {
+        .uri       = "/stop_audio",
+        .method    = HTTP_GET,
+        .handler   = stop_audio_handler,
+        .user_ctx  = NULL
+    };
+
     httpd_uri_t index_uri = {
         .uri       = "/",
         .method    = HTTP_GET,
@@ -719,6 +780,10 @@ void startCameraServer(){
         httpd_register_uri_handler(camera_httpd, &right_uri);
         httpd_register_uri_handler(camera_httpd, &ledon_uri);
         httpd_register_uri_handler(camera_httpd, &ledoff_uri);
+        httpd_register_uri_handler(camera_httpd, &honk_uri);
+        httpd_register_uri_handler(camera_httpd, &siren_uri);
+        httpd_register_uri_handler(camera_httpd, &melody_uri);
+        httpd_register_uri_handler(camera_httpd, &stop_audio_uri);
     }
 
     config.server_port += 1;
